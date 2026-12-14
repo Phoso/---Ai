@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7faf7">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>วันนี้กินไรดี — Smart Meal Picker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      font-family: "IBM Plex Sans Thai", "Sukhumvit Set", "Noto Sans Thai", "Leelawadee UI", sans-serif;
+      background: #f7faf7;
+      color: #173d32;
+      line-height: 1.5;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    ::selection {
+      color: #fff;
+      background: #e66c45;
+    }
+
+    .page-root {
+      position: relative;
+      min-height: 100vh;
+      background: #f7faf7;
+      color: #173d32;
+    }
+
+    .bg-glow {
+      pointer-events: none;
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 420px;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(255, 209, 157, 0.35), transparent 45%),
+        radial-gradient(circle at 10% 10%, rgba(193, 224, 197, 0.4), transparent 38%);
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      max-width: 1152px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 16px;
+      background: #194d3d;
+      color: #fff7e8;
+      box-shadow: 0 6px 18px rgba(25, 77, 61, 0.18);
+    }
+
+    .brand-title {
+      display: block;
+      font-size: 15px;
+      line-height: 16px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: #728c83;
+      text-transform: uppercase;
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #d8e3dc;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4c695f;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      backdrop-filter: blur(8px);
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .reset-btn:hover {
+      border-color: #aec1b7;
+      color: #173d32;
+    }
+
+    /* Main Layout */
+    .main-section {
+      padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    }
+
+    .hero-grid {
+      display: grid;
+      align-items: start;
+      gap: 28px;
+    }
+
+    .hero-left {
+      padding-top: 20px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #cfe0d5;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #517266;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+
+    .eyebrow svg {
+      width: 14px;
+      height: 14px;
+      color: #e66c45;
+    }
+
+    .hero-title {
+      margin: 20px 0 0;
+      max-width: 512px;
+      font-size: 42px;
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      color: #173d32;
+    }
+
+    .hero-title span {
+      display: block;
+      color: #e66c45;
+    }
+
+    .hero-copy {
+      margin: 20px 0 0;
+      max-width: 448px;
+      font-size: 15px;
+      line-height: 28px;
+      color: #60796f;
+    }
+
+    .photo-card {
+      display: none;
+      margin-top: 32px;
+      overflow: hidden;
+      border-radius: 26px;
+      background: #194d3d;
+      padding: 8px;
+      box-shadow: 0 20px 50px rgba(25, 77, 61, 0.16);
+    }
+
+    .photo-inner {
+      position: relative;
+      height: 176px;
+      overflow: hidden;
+      border-radius: 20px;
+    }
+
+    .photo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(23, 61, 50, 0.8), transparent, transparent);
+    }
+
+    .photo-footer {
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      left: 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      color: #fff;
+    }
+
+    .photo-count {
+      display: block;
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: 700;
+    }
+
+    .photo-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .photo-badge {
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      font-size: 10px;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Filter Form Card */
+    .form-card {
+      border: 1px solid #e0e9e3;
+      border-radius: 28px;
+      background: #ffffff;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(27, 67, 54, 0.08);
+    }
+
+    .form-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid #edf1ee;
+      padding-bottom: 20px;
+    }
+
+    .form-kicker {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #e66c45;
+      text-transform: uppercase;
+    }
+
+    .form-title {
+      margin: 4px 0 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .filter-count {
+      border-radius: 9999px;
+      background: #edf5ef;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #47705f;
+      white-space: nowrap;
+    }
+
+    .filter-count[hidden] {
+      display: none;
+    }
+
+    .form-fields {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    fieldset {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    legend, .field-label {
+      display: block;
+      margin-bottom: 10px;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #315349;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #dbe4de;
+      border-radius: 9999px;
+      background: #ffffff;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #48645b;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .pill-btn:hover {
+      border-color: #9bb4a9;
+      background: #f7faf8;
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      border-color: #194d3d;
+      background: #194d3d;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .spice-dots {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .spice-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #ed7047;
+    }
+
+    .pill-btn[aria-pressed="true"] .spice-dot {
+      background: #ffad70;
+    }
+
+    .textarea-wrap {
+      position: relative;
+    }
+
+    .note-input {
+      display: block;
+      width: 100%;
+      min-height: 96px;
+      resize: none;
+      border: 1px solid #dbe4de;
+      border-radius: 16px;
+      background: #fbfdfb;
+      padding: 14px 48px 14px 16px;
+      font-size: 16px;
+      line-height: 24px;
+      color: #173d32;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .note-input::placeholder {
+      color: #9aada5;
+      font-size: 14px;
+    }
+
+    .note-input:focus {
+      border-color: #6d9484;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px #dcebe3;
+    }
+
+    .textarea-spark {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 20px;
+      height: 20px;
+      color: #e66c45;
+      pointer-events: none;
+    }
+
+    .submit-btn {
+      margin-top: 24px;
+      display: inline-flex;
+      min-height: 56px;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 16px;
+      background: #e66c45;
+      padding: 16px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 12px 24px rgba(230, 108, 69, 0.22);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      background: #d95e39;
+      box-shadow: 0 16px 30px rgba(230, 108, 69, 0.28);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .submit-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .form-footnote {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 11px;
+      line-height: 16px;
+      color: #93a49d;
+    }
+
+    /* Results Section */
+    .results-section {
+      margin-top: 48px;
+      border-top: 1px solid #dfe8e2;
+      padding-top: 36px;
+    }
+
+    .results-section[hidden] {
+      display: none;
+    }
+
+    .results-head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .results-kicker {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #e66c45;
+      text-transform: uppercase;
+    }
+
+    .results-title {
+      margin: 4px 0 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .results-sub {
+      margin: 0;
+      font-size: 12px;
+      color: #71877e;
+    }
+
+    .selected-banner {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #c9e0d2;
+      border-radius: 16px;
+      background: #edf8f1;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #285b46;
+    }
+
+    .selected-banner[hidden] {
+      display: none;
+    }
+
+    .selected-check {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: #3c7b60;
+      color: #ffffff;
+    }
+
+    .cards-grid {
+      margin-top: 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .meal-card {
+      position: relative;
+      display: flex;
+      min-height: 330px;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 26px;
+      border: 1px solid #dfe8e2;
+      background: #ffffff;
+      color: #173d32;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(28, 64, 52, 0.05);
+      transition: transform 0.18s;
+    }
+
+    .meal-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .meal-card.top-card {
+      border-color: #194d3d;
+      background: #194d3d;
+      color: #ffffff;
+      box-shadow: 0 18px 45px rgba(25, 77, 61, 0.16);
+    }
+
+    .card-ring {
+      position: absolute;
+      top: -48px;
+      right: -48px;
+      width: 144px;
+      height: 144px;
+      border-radius: 9999px;
+      border: 24px solid #f1f6f2;
+      pointer-events: none;
+    }
+
+    .top-card .card-ring {
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .card-header {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .rank-pill {
+      border-radius: 9999px;
+      background: #edf5ef;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #47705f;
+    }
+
+    .top-card .rank-pill {
+      background: #ffc083;
+      color: #173d32;
+    }
+
+    .match-circle {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      border: 1px solid #dce7e0;
+      background: #f8fbf9;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .top-card .match-circle {
+      border-color: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .card-body {
+      position: relative;
+      margin-top: 32px;
+    }
+
+    .card-meta {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #81958d;
+    }
+
+    .top-card .card-meta {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .card-name {
+      margin: 6px 0 0;
+      font-size: 23px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .card-desc {
+      margin: 8px 0 0;
+      min-height: 44px;
+      font-size: 13px;
+      line-height: 20px;
+      color: #6c8279;
+    }
+
+    .top-card .card-desc {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .reasons-list {
+      position: relative;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reason-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 20px;
+      color: #557067;
+    }
+
+    .top-card .reason-item {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .reason-check {
+      margin-top: 3px;
+      display: grid;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: #dcece2;
+      color: #367056;
+    }
+
+    .top-card .reason-check {
+      background: #ffc083;
+      color: #194d3d;
+    }
+
+    .reason-check svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    .card-footer {
+      position: relative;
+      margin-top: auto;
+      padding-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #e8eeea;
+    }
+
+    .top-card .card-footer {
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .price-label {
+      display: block;
+      font-size: 10px;
+      color: #91a29b;
+    }
+
+    .top-card .price-label {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .price-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .choose-btn {
+      min-height: 40px;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #194d3d;
+      color: #ffffff;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .choose-btn:hover {
+      background: #24604d;
+    }
+
+    .top-card .choose-btn {
+      background: #ffffff;
+      color: #194d3d;
+    }
+
+    .top-card .choose-btn:hover {
+      background: #fff3e4;
+    }
+
+    .choose-btn.is-selected {
+      background: #dceee2;
+      color: #285b46;
+    }
+
+    .choose-btn.is-selected:hover {
+      background: #dceee2;
+    }
+
+    /* Scoring Legend Footer */
+    .scoring-bar {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid #dfe8e2;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 16px;
+      font-size: 12px;
+      line-height: 20px;
+      color: #627a70;
+    }
+
+    .scoring-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scoring-icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: #edf5ef;
+      color: #3e715d;
+    }
+
+    .scoring-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .scoring-right {
+      font-weight: 600;
+      color: #315349;
+    }
+
+    /* Responsive Breakpoints (matching Tailwind sm: 640px, lg: 1024px) */
+    @media (min-width: 640px) {
+      .container {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      .header {
+        padding-top: 24px;
+        padding-bottom: 24px;
+      }
+
+      .hero-title {
+        font-size: 52px;
+      }
+
+      .form-card {
+        padding: 28px;
+      }
+
+      .pill-btn {
+        padding: 8px 16px;
+      }
+
+      .note-input {
+        font-size: 14px;
+      }
+
+      .results-section {
+        margin-top: 64px;
+        padding-top: 44px;
+      }
+
+      .results-head {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+
+      .results-title {
+        font-size: 30px;
+      }
+
+      .meal-card {
+        padding: 24px;
+      }
+
+      .scoring-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 0.86fr 1.14fr;
+        gap: 40px;
+      }
+
+      .hero-left {
+        position: sticky;
+        top: 32px;
+        padding-top: 48px;
+      }
+
+      .hero-title {
+        font-size: 58px;
+      }
+
+      .photo-card {
+        display: block;
+      }
+
+      .cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-root">
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <header class="container header">
+      <a href="#" class="brand" aria-label="วันนี้กินไรดี หน้าหลัก">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 11h16c0 5-3.58 9-8 9s-8-4-8-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+            <path d="M7 7c0-1.4 1.2-1.5 1.2-3M12 7c0-1.4 1.2-1.5 1.2-3M17 7c0-1.4 1.2-1.5 1.2-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span>
+          <strong class="brand-title">วันนี้กินไรดี</strong>
+          <span class="brand-sub">Smart Meal Picker</span>
+        </span>
+      </a>
+      <button type="button" class="reset-btn" id="reset-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4.7 9A8 8 0 1 1 5 15.7M4.7 9V4.5M4.7 9h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        Reset
+      </button>
+    </header>
+
+    <section class="container main-section">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="eyebrow">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5c.55 4.9 3.1 7.45 8 8-4.9.55-7.45 3.1-8 8-.55-4.9-3.1-7.45-8-8 4.9-.55 7.45-3.1 8-8Z" fill="currentColor"></path>
+              <path d="M19.2 2.2c.16 1.55 1.05 2.44 2.6 2.6-1.55.16-2.44 1.05-2.6 2.6-.16-1.55-1.05-2.44-2.6-2.6 1.55-.16 2.44-1.05 2.6-2.6Z" fill="currentColor"></path>
+            </svg>
+            คิดให้แบบมีเหตุผล ไม่สุ่มมั่ว
+          </div>
+
+          <h1 class="hero-title">
+            มื้อนี้
+            <span>กินอะไรดี?</span>
+          </h1>
+
+          <p class="hero-copy">
+            เลือกสิ่งที่ชอบ แล้วให้ระบบคำนวณจากงบ ประเภทอาหาร รสชาติ และประวัติมื้อล่าสุดของคุณ
+          </p>
+
+          <div class="photo-card">
+            <div class="photo-inner">
+              <img src="thai-food-spread.png" alt="สำรับอาหารไทยหลากหลายเมนู">
+              <div class="photo-overlay"></div>
+              <div class="photo-footer">
+                <div>
+                  <span class="photo-count">25</span>
+                  <span class="photo-label">เมนูยอดนิยม</span>
+                </div>
+                <span class="photo-badge">Weighted scoring</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <form class="form-card" id="meal-form">
+            <div class="form-head">
+              <div>
+                <p class="form-kicker">Quick filters</p>
+                <h2 class="form-title">บอกเรานิดเดียว</h2>
+              </div>
+              <span class="filter-count" id="active-filter-count" hidden>0 เงื่อนไข</span>
+            </div>
+
+            <div class="form-fields">
+              <fieldset>
+                <legend>1. งบประมาณ</legend>
+                <div class="pill-group" id="budget-group">
+                  <button type="button" class="pill-btn" data-value="under50" aria-pressed="false">ไม่เกิน 50</button>
+                  <button type="button" class="pill-btn" data-value="50to80" aria-pressed="false">50–80 บาท</button>
+                  <button type="button" class="pill-btn" data-value="over80" aria-pressed="false">80+ บาท</button>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>2. ประเภทอาหาร</legend>
+                <div class="pill-group" id="category-group">
+                  <button type="button" class="pill-btn" data-value="all" aria-pressed="true">ทั้งหมด</button>
+                  <button type="button" class="pill-btn" data-value="rice" aria-pressed="false">ข้าวราด</button>
+                  <button type="button" class="pill-btn" data-value="noodles" aria-pressed="false">เส้น</button>
+                  <button type="button" class="pill-btn" data-value="soup" aria-pressed="false">ต้ม / แกง</button>
+                  <button type="button" class="pill-btn" data-value="not-fried" aria-pressed="false">ไม่เอาของทอด</button>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>3. ระดับความเผ็ด</legend>
+                <div class="pill-group" id="spice-group">
+                  <button type="button" class="pill-btn" data-value="0" aria-pressed="false">ไม่เผ็ด</button>
+                  <button type="button" class="pill-btn" data-value="1" aria-pressed="false">
+                    <span class="spice-dots" aria-hidden="true"><span class="spice-dot"></span></span>
+                    เผ็ดกลาง
+                  </button>
+                  <button type="button" class="pill-btn" data-value="2" aria-pressed="false">
+                    <span class="spice-dots" aria-hidden="true"><span class="spice-dot"></span><span class="spice-dot"></span></span>
+                    เผ็ดมาก
+                  </button>
+                </div>
+              </fieldset>
+
+              <div>
+                <label for="meal-note" class="field-label">อยากบอกอะไรเพิ่มไหม?</label>
+                <div class="textarea-wrap">
+                  <textarea
+                    id="meal-note"
+                    rows="3"
+                    class="note-input"
+                    placeholder='เช่น "อยากกินอะไรร้อนๆ ซดน้ำ"'
+                  ></textarea>
+                  <svg class="textarea-spark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2.5c.55 4.9 3.1 7.45 8 8-4.9.55-7.45 3.1-8 8-.55-4.9-3.1-7.45-8-8 4.9-.55 7.45-3.1 8-8Z" fill="currentColor"></path>
+                    <path d="M19.2 2.2c.16 1.55 1.05 2.44 2.6 2.6-1.55.16-2.44 1.05-2.6 2.6-.16-1.55-1.05-2.44-2.6-2.6 1.55-.16 2.44-1.05 2.6-2.6Z" fill="currentColor"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.5c.55 4.9 3.1 7.45 8 8-4.9.55-7.45 3.1-8 8-.55-4.9-3.1-7.45-8-8 4.9-.55 7.45-3.1 8-8Z" fill="currentColor"></path>
+                <path d="M19.2 2.2c.16 1.55 1.05 2.44 2.6 2.6-1.55.16-2.44 1.05-2.6 2.6-.16-1.55-1.05-2.44-2.6-2.6 1.55-.16 2.44-1.05 2.6-2.6Z" fill="currentColor"></path>
+              </svg>
+              ให้ AI ช่วยเลือกให้ 3 เมนู
+            </button>
+            <p class="form-footnote">
+              ประมวลผลด้วยคะแนนถ่วงน้ำหนักจาก 25 เมนู ไม่ใช้การสุ่ม
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <section class="results-section" id="results-section" aria-live="polite" hidden>
+        <div class="results-head">
+          <div>
+            <p class="results-kicker">Your top matches</p>
+            <h2 class="results-title">3 เมนูที่ใช่สำหรับมื้อนี้</h2>
+          </div>
+          <p class="results-sub">เรียงจากคะแนนความเหมาะสมสูงสุด</p>
+        </div>
+
+        <div class="selected-banner" id="selected-banner" hidden>
+          <span class="selected-check">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m4.5 10 3.2 3.2 7.8-7.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span id="selected-banner-text"></span>
+        </div>
+
+        <div class="cards-grid" id="cards-grid"></div>
+
+        <div class="scoring-bar">
+          <span class="scoring-left">
+            <span class="scoring-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.5c.55 4.9 3.1 7.45 8 8-4.9.55-7.45 3.1-8 8-.55-4.9-3.1-7.45-8-8 4.9-.55 7.45-3.1 8-8Z" fill="currentColor"></path>
+                <path d="M19.2 2.2c.16 1.55 1.05 2.44 2.6 2.6-1.55.16-2.44 1.05-2.6 2.6-.16-1.55-1.05-2.44-2.6-2.6 1.55-.16 2.44-1.05 2.6-2.6Z" fill="currentColor"></path>
+              </svg>
+            </span>
+            คะแนนมาจาก งบ 28 · ประเภท 24 · ความเผ็ด 22 · คีย์เวิร์ด 12 คะแนนต่อกลุ่ม
+          </span>
+          <span class="scoring-right">เมนูล่าสุดถูกหักสูงสุด 38 คะแนน</span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const HISTORY_KEY = "smart-meal-picker-history";
+
+    const menus = [
+      { id: "basil-chicken", name: "ข้าวกะเพราไก่", description: "กะเพราไก่สับหอมกระทะ รสจัดกำลังดี", price: 60, category: "ข้าวราด", spice: 2, fried: false, tags: ["ข้าว", "ไก่", "ร้อน", "อิ่ม", "เผ็ด", "จานด่วน"] },
+      { id: "garlic-pork", name: "ข้าวหมูกระเทียม", description: "หมูนุ่มผัดกระเทียมหอมๆ กินง่ายได้ทุกมื้อ", price: 60, category: "ข้าวราด", spice: 0, fried: false, tags: ["ข้าว", "หมู", "ไม่เผ็ด", "เด็ก", "อิ่ม", "จานด่วน"] },
+      { id: "chicken-rice", name: "ข้าวมันไก่", description: "ไก่ต้มเนื้อนุ่มกับข้าวมันหอมและน้ำซุป", price: 55, category: "จานเดียว", spice: 0, fried: false, tags: ["ข้าว", "ไก่", "ไม่เผ็ด", "น้ำซุป", "อิ่ม"] },
+      { id: "red-pork-rice", name: "ข้าวหมูแดง", description: "หมูแดงนุ่ม ราดซอสหวานเค็มกลมกล่อม", price: 60, category: "ข้าวราด", spice: 0, fried: false, tags: ["ข้าว", "หมู", "ไม่เผ็ด", "หวาน", "อิ่ม"] },
+      { id: "omelet-rice", name: "ข้าวไข่เจียวหมูสับ", description: "ไข่เจียวฟูหอม เสิร์ฟร้อนๆ บนข้าวสวย", price: 45, category: "ข้าวราด", spice: 0, fried: true, tags: ["ข้าว", "ไข่", "หมู", "ไม่เผ็ด", "ประหยัด", "กรอบ"] },
+      { id: "fried-rice", name: "ข้าวผัดหมู", description: "ข้าวผัดหอมกระทะใส่หมูและไข่ รสกลมกล่อม", price: 60, category: "ข้าวราด", spice: 0, fried: false, tags: ["ข้าว", "หมู", "ไข่", "ไม่เผ็ด", "อิ่ม"] },
+      { id: "crispy-pork-kale", name: "ข้าวคะน้าหมูกรอบ", description: "คะน้ากรอบผัดไฟแรงกับหมูกรอบรสเข้ม", price: 75, category: "ข้าวราด", spice: 1, fried: true, tags: ["ข้าว", "หมู", "ผัก", "กรอบ", "อิ่ม"] },
+      { id: "shrimp-paste-rice", name: "ข้าวคลุกกะปิ", description: "ข้าวหอมกะปิกับเครื่องเคียงครบรส", price: 75, category: "จานเดียว", spice: 1, fried: false, tags: ["ข้าว", "หมู", "เปรี้ยว", "หวาน", "ครบรส"] },
+      { id: "pad-see-ew", name: "ผัดซีอิ๊วหมู", description: "เส้นใหญ่เหนียวนุ่ม หอมซีอิ๊วและกระทะ", price: 65, category: "เส้น", spice: 0, fried: false, tags: ["เส้น", "หมู", "ไม่เผ็ด", "แห้ง", "อิ่ม"] },
+      { id: "pad-thai", name: "ผัดไทยกุ้งสด", description: "เส้นจันท์ผัดซอสมะขามกับกุ้งสด", price: 80, category: "เส้น", spice: 0, fried: false, tags: ["เส้น", "กุ้ง", "ไม่เผ็ด", "เปรี้ยว", "แห้ง"] },
+      { id: "boat-noodle", name: "ก๋วยเตี๋ยวเรือหมู", description: "น้ำซุปเข้มข้น หอมเครื่องเทศและสมุนไพร", price: 50, category: "เส้น", spice: 1, fried: false, tags: ["เส้น", "หมู", "น้ำ", "ซุป", "ร้อน", "เข้มข้น"] },
+      { id: "tom-yum-noodle", name: "ก๋วยเตี๋ยวต้มยำ", description: "น้ำต้มยำร้อนๆ เปรี้ยวเผ็ดหอมมะนาว", price: 60, category: "เส้น", spice: 2, fried: false, tags: ["เส้น", "หมู", "น้ำ", "ซุป", "ร้อน", "เผ็ด", "เปรี้ยว"] },
+      { id: "sukiyaki", name: "สุกี้น้ำทะเล", description: "ผัก วุ้นเส้น และทะเลในน้ำซุปร้อนคล่องคอ", price: 80, category: "เส้น", spice: 0, fried: false, tags: ["เส้น", "ทะเล", "ผัก", "น้ำ", "ซุป", "ร้อน", "สุขภาพ"] },
+      { id: "rad-na", name: "ราดหน้าหมู", description: "เส้นใหญ่กับหมูนุ่มและน้ำราดข้นร้อนๆ", price: 65, category: "เส้น", spice: 0, fried: false, tags: ["เส้น", "หมู", "ผัก", "น้ำ", "ร้อน", "ไม่เผ็ด"] },
+      { id: "clear-soup", name: "แกงจืดเต้าหู้หมูสับ", description: "น้ำซุปใส เต้าหู้นุ่ม ซดร้อนๆ สบายท้อง", price: 70, category: "ต้ม/แกง", spice: 0, fried: false, tags: ["หมู", "เต้าหู้", "น้ำ", "ซุป", "ร้อน", "ไม่เผ็ด", "เบา", "สุขภาพ"] },
+      { id: "tom-kha", name: "ต้มข่าไก่", description: "ซุปกะทิหอมข่า รสนุ่มเปรี้ยวละมุน", price: 90, category: "ต้ม/แกง", spice: 1, fried: false, tags: ["ไก่", "กะทิ", "น้ำ", "ซุป", "ร้อน", "เปรี้ยว"] },
+      { id: "tom-yum-shrimp", name: "ต้มยำกุ้งน้ำข้น", description: "กุ้งสดในน้ำต้มยำเข้มข้น เปรี้ยวเผ็ดถึงใจ", price: 120, category: "ต้ม/แกง", spice: 2, fried: false, tags: ["กุ้ง", "ทะเล", "น้ำ", "ซุป", "ร้อน", "เผ็ด", "เปรี้ยว"] },
+      { id: "green-curry", name: "แกงเขียวหวานไก่", description: "แกงกะทิหอมเครื่องเทศกับไก่และมะเขือ", price: 85, category: "ต้ม/แกง", spice: 2, fried: false, tags: ["ไก่", "กะทิ", "น้ำ", "ร้อน", "เผ็ด", "เข้มข้น"] },
+      { id: "panang", name: "พะแนงหมู", description: "พะแนงกะทิเข้มข้น หอมใบมะกรูด", price: 85, category: "ต้ม/แกง", spice: 1, fried: false, tags: ["หมู", "กะทิ", "เข้มข้น", "ร้อน"] },
+      { id: "kaeng-som", name: "แกงส้มผักรวมกุ้ง", description: "แกงส้มร้อนๆ รสเปรี้ยวเผ็ดกับผักหลากชนิด", price: 100, category: "ต้ม/แกง", spice: 2, fried: false, tags: ["กุ้ง", "ผัก", "น้ำ", "ร้อน", "เผ็ด", "เปรี้ยว", "สุขภาพ"] },
+      { id: "som-tam", name: "ส้มตำไทย", description: "มะละกอกรอบ รสเปรี้ยวหวานเผ็ดสดชื่น", price: 50, category: "ยำ", spice: 1, fried: false, tags: ["ผัก", "เปรี้ยว", "เผ็ด", "เบา", "สุขภาพ", "ประหยัด"] },
+      { id: "larb-pork", name: "ลาบหมู", description: "หมูสับคลุกข้าวคั่ว สมุนไพร และมะนาว", price: 75, category: "ยำ", spice: 2, fried: false, tags: ["หมู", "เปรี้ยว", "เผ็ด", "โปรตีน", "สมุนไพร"] },
+      { id: "glass-noodle-salad", name: "ยำวุ้นเส้นทะเล", description: "วุ้นเส้นกับทะเลสดและน้ำยำรสจัด", price: 90, category: "ยำ", spice: 2, fried: false, tags: ["เส้น", "ทะเล", "เปรี้ยว", "เผ็ด", "เบา"] },
+      { id: "grilled-chicken", name: "ข้าวไก่ย่างสมุนไพร", description: "ไก่ย่างหอมสมุนไพรกับข้าวสวยร้อนๆ", price: 75, category: "ข้าวราด", spice: 0, fried: false, tags: ["ข้าว", "ไก่", "ย่าง", "ไม่เผ็ด", "โปรตีน", "สมุนไพร"] },
+      { id: "fried-chicken", name: "ข้าวไก่ทอดน้ำปลา", description: "ไก่ทอดกรอบหอมน้ำปลา เสิร์ฟพร้อมข้าว", price: 70, category: "ข้าวราด", spice: 0, fried: true, tags: ["ข้าว", "ไก่", "ทอด", "กรอบ", "ไม่เผ็ด", "อิ่ม"] }
+    ];
+
+    const keywordGroups = [
+      { words: ["ร้อน", "ซด", "น้ำ", "ซุป", "คล่องคอ"], tags: ["ร้อน", "น้ำ", "ซุป"], label: "ได้เมนูร้อนๆ ซดคล่องคอ" },
+      { words: ["อิ่ม", "หิว", "หนักท้อง"], tags: ["อิ่ม", "ข้าว"], label: "อิ่มท้องตามที่อยากได้" },
+      { words: ["เบา", "คลีน", "สุขภาพ", "ผัก"], tags: ["เบา", "สุขภาพ", "ผัก"], label: "ตอบโจทย์มื้อเบาๆ" },
+      { words: ["เปรี้ยว", "สดชื่น"], tags: ["เปรี้ยว"], label: "มีรสเปรี้ยวสดชื่น" },
+      { words: ["กรอบ", "ทอด"], tags: ["กรอบ", "ทอด"], label: "ได้สัมผัสกรอบตามที่ขอ" },
+      { words: ["ไก่"], tags: ["ไก่"], label: "มีไก่ตามที่ระบุ" },
+      { words: ["หมู"], tags: ["หมู"], label: "มีหมูตามที่ระบุ" },
+      { words: ["ทะเล", "กุ้ง"], tags: ["ทะเล", "กุ้ง"], label: "ตรงกับวัตถุดิบที่อยากกิน" },
+      { words: ["เส้น", "ก๋วยเตี๋ยว"], tags: ["เส้น"], label: "เป็นเมนูเส้นที่กำลังอยากกิน" }
+    ];
+
+    const state = {
+      budget: null,
+      category: "all",
+      spice: null,
+      note: "",
+      history: [],
+      results: [],
+      hasSearched: false,
+      selectedName: ""
+    };
+
+    const form = document.getElementById("meal-form");
+    const resetBtn = document.getElementById("reset-btn");
+    const budgetGroup = document.getElementById("budget-group");
+    const categoryGroup = document.getElementById("category-group");
+    const spiceGroup = document.getElementById("spice-group");
+    const noteInput = document.getElementById("meal-note");
+    const activeFilterCountEl = document.getElementById("active-filter-count");
+    const resultsSection = document.getElementById("results-section");
+    const selectedBanner = document.getElementById("selected-banner");
+    const selectedBannerText = document.getElementById("selected-banner-text");
+    const cardsGrid = document.getElementById("cards-grid");
+
+    function loadHistory() {
+      try {
+        const saved = window.localStorage.getItem(HISTORY_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) state.history = parsed;
+        }
+      } catch {
+        // Recommendations still work when storage is unavailable.
+      }
+    }
+
+    function getBudgetLabel(budget) {
+      if (budget === "under50") return "งบไม่เกิน 50 บาท";
+      if (budget === "50to80") return "งบ 50–80 บาท";
+      if (budget === "over80") return "งบ 80 บาทขึ้นไป";
+      return "";
+    }
+
+    function scoreMenus() {
+      const query = state.note.trim().toLowerCase();
+      const recentIds = state.history.slice(0, 5).map(item => item.id);
+
+      return menus
+        .map(menu => {
+          let score = 30;
+          const reasons = [];
+
+          if (state.budget) {
+            const inBudget =
+              (state.budget === "under50" && menu.price <= 50) ||
+              (state.budget === "50to80" && menu.price >= 50 && menu.price <= 80) ||
+              (state.budget === "over80" && menu.price >= 80);
+            if (inBudget) {
+              score += 28;
+              reasons.push(`ตรง${getBudgetLabel(state.budget)}`);
+            } else {
+              score -= 24;
+            }
+          }
+
+          if (state.category === "rice") {
+            if (menu.category === "ข้าวราด") {
+              score += 24;
+              reasons.push("เป็นเมนูข้าวราดตามที่เลือก");
+            } else score -= 16;
+          } else if (state.category === "noodles") {
+            if (menu.category === "เส้น") {
+              score += 24;
+              reasons.push("เป็นเมนูเส้นตามที่เลือก");
+            } else score -= 16;
+          } else if (state.category === "soup") {
+            if (menu.category === "ต้ม/แกง") {
+              score += 24;
+              reasons.push("เป็นเมนูต้ม/แกงตามที่เลือก");
+            } else score -= 16;
+          } else if (state.category === "not-fried") {
+            if (!menu.fried) {
+              score += 22;
+              reasons.push("ไม่ใช่อาหารทอด");
+            } else score -= 55;
+          }
+
+          if (state.spice !== null) {
+            const difference = Math.abs(menu.spice - state.spice);
+            if (difference === 0) {
+              score += 22;
+              reasons.push(state.spice === 0 ? "รสไม่เผ็ด กินง่าย" : state.spice === 1 ? "เผ็ดกลางกำลังดี" : "เผ็ดจัดตรงใจ");
+            } else if (difference === 1) {
+              score += 3;
+            } else {
+              score -= 22;
+            }
+          }
+
+          keywordGroups.forEach(group => {
+            const queryMatches = group.words.some(word => query.includes(word));
+            const menuMatches = group.tags.some(tag => menu.tags.includes(tag));
+            if (queryMatches && menuMatches) {
+              score += 12;
+              if (!reasons.includes(group.label)) reasons.push(group.label);
+            }
+          });
+
+          const historyIndex = recentIds.indexOf(menu.id);
+          if (historyIndex === 0) {
+            score -= 38;
+          } else if (historyIndex > 0) {
+            score -= Math.max(8, 24 - historyIndex * 4);
+          } else if (state.history.length > 0) {
+            score += 6;
+            reasons.push("ยังไม่ซ้ำกับมื้อล่าสุด");
+          }
+
+          return {
+            ...menu,
+            score,
+            match: Math.max(48, Math.min(98, Math.round(58 + score * 0.36))),
+            reasons: reasons.slice(0, 3)
+          };
+        })
+        .sort((a, b) => b.score - a.score || a.price - b.price || a.id.localeCompare(b.id))
+        .slice(0, 3)
+        .map(menu => ({
+          ...menu,
+          reasons: menu.reasons.length > 0 ? menu.reasons : ["เป็นเมนูยอดนิยมที่เข้ากับเงื่อนไขโดยรวม"]
+        }));
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function updateFilterUI() {
+      budgetGroup.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.value === state.budget));
+      });
+      categoryGroup.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.value === state.category));
+      });
+      spiceGroup.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(state.spice !== null && Number(btn.dataset.value) === state.spice));
+      });
+
+      const count =
+        Number(Boolean(state.budget)) +
+        Number(state.category !== "all") +
+        Number(state.spice !== null) +
+        Number(Boolean(state.note.trim()));
+
+      activeFilterCountEl.hidden = count === 0;
+      activeFilterCountEl.textContent = `${count} เงื่อนไข`;
+    }
+
+    function renderResults() {
+      resultsSection.hidden = !state.hasSearched;
+      if (!state.hasSearched) return;
+
+      selectedBanner.hidden = !state.selectedName;
+      if (state.selectedName) {
+        selectedBannerText.textContent = `บันทึก “${state.selectedName}” เป็นมื้อล่าสุดแล้ว รอบหน้าระบบจะช่วยเลี่ยงเมนูซ้ำ`;
+      }
+
+      const checkSvg = `<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10 3.2 3.2 7.8-7.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+
+      cardsGrid.innerHTML = state.results.map((menu, index) => {
+        const isTop = index === 0;
+        const isSelected = state.selectedName === menu.name;
+        const spiceText = menu.spice === 0 ? "ไม่เผ็ด" : menu.spice === 1 ? "เผ็ดกลาง" : "เผ็ดมาก";
+        return `<article class="meal-card${isTop ? " top-card" : ""}">
+          <div class="card-ring" aria-hidden="true"></div>
+          <div class="card-header">
+            <span class="rank-pill">${isTop ? "อันดับ 1 · เหมาะที่สุด" : `อันดับ ${index + 1}`}</span>
+            <div class="match-circle"><span>${menu.match}%</span></div>
+          </div>
+
+          <div class="card-body">
+            <p class="card-meta">${escapeHTML(menu.category)} · ${menu.fried ? "ของทอด" : "ไม่ทอด"} · ${spiceText}</p>
+            <h3 class="card-name">${escapeHTML(menu.name)}</h3>
+            <p class="card-desc">${escapeHTML(menu.description)}</p>
+          </div>
+
+          <div class="reasons-list">
+            ${menu.reasons.map(reason => `
+              <div class="reason-item">
+                <span class="reason-check">${checkSvg}</span>
+                <span>${escapeHTML(reason)}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="card-footer">
+            <div>
+              <span class="price-label">ราคาโดยประมาณ</span>
+              <strong class="price-value">฿${menu.price}</strong>
+            </div>
+            <button type="button" class="choose-btn${isSelected ? " is-selected" : ""}" data-choose-id="${menu.id}">
+              ${isSelected ? "เลือกแล้ว" : "เลือกเมนูนี้"}
+            </button>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    budgetGroup.addEventListener("click", event => {
+      const btn = event.target.closest(".pill-btn");
+      if (!btn) return;
+      const val = btn.dataset.value;
+      state.budget = state.budget === val ? null : val;
+      updateFilterUI();
+    });
+
+    categoryGroup.addEventListener("click", event => {
+      const btn = event.target.closest(".pill-btn");
+      if (!btn) return;
+      state.category = btn.dataset.value;
+      updateFilterUI();
+    });
+
+    spiceGroup.addEventListener("click", event => {
+      const btn = event.target.closest(".pill-btn");
+      if (!btn) return;
+      const val = Number(btn.dataset.value);
+      state.spice = state.spice === val ? null : val;
+      updateFilterUI();
+    });
+
+    noteInput.addEventListener("input", () => {
+      state.note = noteInput.value;
+      updateFilterUI();
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      state.results = scoreMenus();
+      state.hasSearched = true;
+      state.selectedName = "";
+      renderResults();
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      state.budget = null;
+      state.category = "all";
+      state.spice = null;
+      state.note = "";
+      state.results = [];
+      state.hasSearched = false;
+      state.selectedName = "";
+      noteInput.value = "";
+      updateFilterUI();
+      renderResults();
+    });
+
+    cardsGrid.addEventListener("click", event => {
+      const btn = event.target.closest("[data-choose-id]");
+      if (!btn) return;
+      const menu = state.results.find(item => item.id === btn.dataset.chooseId);
+      if (!menu) return;
+      state.history = [
+        { id: menu.id, name: menu.name, selectedAt: Date.now() },
+        ...state.history.filter(item => item.id !== menu.id)
+      ].slice(0, 10);
+      state.selectedName = menu.name;
+      try {
+        window.localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+      } catch {
+        // Keep the in-memory history for the current session.
+      }
+      renderResults();
+    });
+
+    loadHistory();
+    updateFilterUI();
+  </script>
+</body>
+</html>
